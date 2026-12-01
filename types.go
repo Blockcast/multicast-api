@@ -101,6 +101,10 @@ type AMTRelayConfig struct {
 	Address string `json:"address"`
 	Port    uint16 `json:"port"`
 
+	// DNSServers supplies the resolver authorities used for RFC 8777
+	// AMTRELAY discovery. An empty list uses the platform resolver.
+	DNSServers []string `json:"dns_servers,omitempty"`
+
 	// Timeout is the DEPRECATED single knob that used to drive both the native
 	// probe window and the AMT relay handshake bound. It is retained because it
 	// is inherited by profile clone across the fleet, so removing it would be a

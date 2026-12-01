@@ -177,6 +177,7 @@ func TestAMTRelayConfigMarshalOmitsUnsetNewKeys(t *testing.T) {
 			ProbeWindow:           Duration(30 * time.Second),
 			RelayHandshakeTimeout: Duration(2 * time.Second),
 			UseDRIAD:              true,
+			DNSServers:            []string{"192.0.2.53:53"},
 		}
 
 		out, err := json.Marshal(want)
