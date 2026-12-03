@@ -24,6 +24,15 @@ type DeliveryMethod struct {
 	BitrateKbps BitRateType   `json:"bitrate_kbps" db:"bitrate_kbps" required:"true"`
 	FEC         FECParamsType `json:"fec" db:"fec" required:"true" minItems:"1"`
 
+	// SendBurstBytes is the sender's token-bucket depth, in bytes of ALC packet
+	// (IP, UDP and AMT headers not counted). Each endpoint of the method gets its
+	// own bucket, so source plus repair can send up to twice the value back to back.
+	// 0 keeps the legacy burst, BitrateKbps.Maximum*125 (one second at Maximum).
+	// Batched ROUTE sends write a whole FEC block at once, so a value below one
+	// block shortens trains only where packets go out singly: ultra-low-latency,
+	// TESLA and FLUTE.
+	SendBurstBytes int `json:"send_burst_bytes,omitempty" db:"send_burst_bytes" minimum:"0"`
+
 	TransmissionMode         TransmissionModeType         `json:"transmission_mode,omitempty" db:"transmission_mode"`
 	ContentIngestMethod      ContentAcquisitionMethodType `json:"ingest_method,omitempty" db:"ingest_method"`
 	PullOriginAllowedMethods []string                     `json:"pull_origin_allowed_methods"  db:"pull_origin_allowed_methods"`
