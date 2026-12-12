@@ -59,6 +59,8 @@ type BlockcastStatisticalReport struct {
 	// Standard 3GPP StaR attributes
 	SessionType string `xml:"sessionType,attr,omitempty" json:"sessionType,omitempty" db:"session_type"`
 	ServiceID   string `xml:"serviceId,attr,omitempty" json:"serviceId,omitempty" db:"service_id"`
+	// TransportProtocol is the delivery transport of the reported session. Empty reads as ROUTE.
+	TransportProtocol TransportProtocolType `xml:"urn:blockcast:metadata:2024:MBMS:extensions transportProtocol,attr,omitempty" json:"transportProtocol,omitempty" db:"transport_protocol"`
 
 	// Blockcast extensions (urn:blockcast:metadata:2024:MBMS:extensions namespace)
 	SessionDescription string `xml:"urn:blockcast:metadata:2024:MBMS:extensions sessionDescription,attr,omitempty" json:"sessionDescription,omitempty" db:"session_description"`
