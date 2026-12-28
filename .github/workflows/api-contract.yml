@@ -12,8 +12,9 @@
 #
 # Design notes, so the next person does not "fix" these on sight:
 #
-#   Scope is `.` (the root package), NOT ./... -- `go test ./...` is RED on main
-#   and predates this workflow: fec/TestESIRangeFromRangeListBorderCase fails.
+#   Scope is `.` (the root package) and ./3gpp/models (the types Traffic Ops
+#   persists), NOT ./... -- `go test ./...` is RED on main and predates this
+#   workflow: fec/TestESIRangeFromRangeListBorderCase fails.
 #   Widen this once that is fixed. The same reasoning is written into
 #   settlement.yml: a gate that is red on day one teaches everyone to ignore it,
 #   so it is worth less than no gate at all.
