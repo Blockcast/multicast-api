@@ -17,3 +17,13 @@ func TestQuoteFieldsRoundTrip(t *testing.T) {
 	}
 	assert.Equal(t, in, Fields(lit))
 }
+
+func TestInnerRejectsNonComposite(t *testing.T) {
+	for _, s := range []string{"", "(", ")", "xa,b,cy", "(a,b"} {
+		_, err := Inner(s)
+		assert.Error(t, err, s)
+	}
+	got, err := Inner("(a,b)")
+	assert.NoError(t, err)
+	assert.Equal(t, "a,b", got)
+}

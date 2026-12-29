@@ -21,14 +21,14 @@ func (t *DASHComponentIdentifierType) Scan(src interface{}) error {
 	default:
 		return fmt.Errorf("invalid DASHComponentIdentifierType type")
 	}
-	if len(in) < 2 {
-		return fmt.Errorf("empty DASHComponentIdentifierType")
+	inner, err := pgcomposite.Inner(in)
+	if err != nil {
+		return err
 	}
-	x := pgcomposite.Fields(in[1 : len(in)-1])
+	x := pgcomposite.Fields(inner)
 	if len(x) != 4 {
 		return fmt.Errorf("DASHComponentIdentifierType is not length 4")
 	}
-	var err error
 	t.PeriodIdentifier = x[0]
 
 	var val int
@@ -59,10 +59,11 @@ func (t *HLSComponentIdentifierType) Scan(src interface{}) error {
 	default:
 		return fmt.Errorf("invalid HLSComponentIdentifierType type")
 	}
-	if len(in) < 2 {
-		return fmt.Errorf("empty HLSComponentIdentifierType")
+	inner, err := pgcomposite.Inner(in)
+	if err != nil {
+		return err
 	}
-	x := pgcomposite.Fields(in[1 : len(in)-1])
+	x := pgcomposite.Fields(inner)
 	if len(x) != 2 {
 		return fmt.Errorf("HLSComponentIdentifierType is not length 2")
 	}

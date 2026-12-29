@@ -58,3 +58,13 @@ func TestComponentDatabaseRoundTrip(t *testing.T) {
 	var hls HLSComponentIdentifierType
 	assert.Error(t, hls.Scan("(a)"))
 }
+
+func TestScanRejectsMalformedComposite(t *testing.T) {
+	for _, in := range []string{"", "(", "xa,b,cy"} {
+		assert.NotPanics(t, func() {
+			assert.Error(t, (&PresentationManifestLocator{}).Scan(in), in)
+			assert.Error(t, (&DASHComponentIdentifierType{}).Scan(in), in)
+			assert.Error(t, (&HLSComponentIdentifierType{}).Scan(in), in)
+		})
+	}
+}

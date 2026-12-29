@@ -1,7 +1,10 @@
 // Package pgcomposite writes and reads fields of a Postgres composite literal.
 package pgcomposite
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+)
 
 // Quote quotes a field only if Postgres would misread it bare.
 // An empty field stays bare, which Postgres stores as NULL.
@@ -32,4 +35,12 @@ func Fields(s string) []string {
 		}
 	}
 	return append(fields, string(field))
+}
+
+// Inner returns the text between the parentheses of a composite literal.
+func Inner(s string) (string, error) {
+	if len(s) < 2 || s[0] != '(' || s[len(s)-1] != ')' {
+		return "", fmt.Errorf("not a parenthesised composite literal: %q", s)
+	}
+	return s[1 : len(s)-1], nil
 }

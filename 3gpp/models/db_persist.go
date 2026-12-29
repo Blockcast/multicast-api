@@ -20,10 +20,11 @@ func (t *Name) Scan(src interface{}) error {
 	default:
 		return fmt.Errorf("invalid name type")
 	}
-	if len(in) < 2 {
-		return fmt.Errorf("empty name")
+	inner, err := pgcomposite.Inner(in)
+	if err != nil {
+		return err
 	}
-	x := pgcomposite.Fields(in[1 : len(in)-1])
+	x := pgcomposite.Fields(inner)
 	if len(x) != 2 {
 		return fmt.Errorf("name is not length 2")
 	}

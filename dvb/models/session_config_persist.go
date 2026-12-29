@@ -52,7 +52,11 @@ func (t *PresentationManifestLocator) Scan(src interface{}) error {
 }
 
 func (t *PresentationManifestLocator) scanFromString(src string) error {
-	parts := pgcomposite.Fields(src[1 : len(src)-1])
+	inner, err := pgcomposite.Inner(src)
+	if err != nil {
+		return err
+	}
+	parts := pgcomposite.Fields(inner)
 	if len(parts) != 3 {
 		return fmt.Errorf("expected 3 fields in PresentationManifestLocator, got %d", len(parts))
 	}
