@@ -6,7 +6,8 @@ import (
 	"database/sql/driver"
 	"fmt"
 	"strconv"
-	"strings"
+
+	"github.com/blockcast/multicast-api/internal/pgcomposite"
 )
 
 // Scan implements the database/sql Scanner interface.
@@ -23,14 +24,9 @@ func (t *DASHComponentIdentifierType) Scan(src interface{}) error {
 	if len(in) < 2 {
 		return fmt.Errorf("empty DASHComponentIdentifierType")
 	}
-	x := strings.SplitN(in[1:len(in)-1], ",", 4)
+	x := pgcomposite.Fields(in[1 : len(in)-1])
 	if len(x) != 4 {
 		return fmt.Errorf("DASHComponentIdentifierType is not length 4")
-	}
-	for i, s := range x {
-		if len(s) > 1 && s[0] == '"' && s[len(s)-1] == '"' {
-			x[i] = s[1 : len(s)-1]
-		}
 	}
 	var err error
 	t.PeriodIdentifier = x[0]
@@ -48,8 +44,8 @@ func (t *DASHComponentIdentifierType) Scan(src interface{}) error {
 
 // Value implements the database/sql/driver Valuer interface.
 func (t DASHComponentIdentifierType) Value() (driver.Value, error) {
-	return fmt.Sprintf("(%s,%d,%s,%s)",
-		t.PeriodIdentifier, t.AdaptationSetIdentifier, t.RepresentationIdentifier, t.ManifestIdRef), nil
+	return fmt.Sprintf("(%s,%d,%s,%s)", pgcomposite.Quote(t.PeriodIdentifier), t.AdaptationSetIdentifier,
+		pgcomposite.Quote(string(t.RepresentationIdentifier)), pgcomposite.Quote(t.ManifestIdRef)), nil
 }
 
 // Scan implements the database/sql Scanner interface.
@@ -66,14 +62,9 @@ func (t *HLSComponentIdentifierType) Scan(src interface{}) error {
 	if len(in) < 2 {
 		return fmt.Errorf("empty HLSComponentIdentifierType")
 	}
-	x := strings.SplitN(in[1:len(in)-1], ",", 2)
+	x := pgcomposite.Fields(in[1 : len(in)-1])
 	if len(x) != 2 {
 		return fmt.Errorf("HLSComponentIdentifierType is not length 2")
-	}
-	for i, s := range x {
-		if len(s) > 1 && s[0] == '"' && s[len(s)-1] == '"' {
-			x[i] = s[1 : len(s)-1]
-		}
 	}
 	t.MediaPlaylistLocator = x[0]
 	t.ManifestIdRef = x[1]
@@ -84,5 +75,5 @@ func (t *HLSComponentIdentifierType) Scan(src interface{}) error {
 // Value implements the database/sql/driver Valuer interface.
 func (t HLSComponentIdentifierType) Value() (driver.Value, error) {
 	return fmt.Sprintf("(%s,%s)",
-		t.MediaPlaylistLocator, t.ManifestIdRef), nil
+		pgcomposite.Quote(t.MediaPlaylistLocator), pgcomposite.Quote(t.ManifestIdRef)), nil
 }

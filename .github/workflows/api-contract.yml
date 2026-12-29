@@ -83,7 +83,7 @@ jobs:
       # -race: FeedOf's lock invariants (util_test.go) only fail under the race
       # detector, and downstream callers (multicast) run their suites under it.
       - name: Test
-        run: go test -race -count=1 . ./3gpp/models
+        run: go test -race -count=1 . ./3gpp/models ./dvb/models ./internal/pgcomposite
 
       # Proves the root package stays reachable from the multicast edge in the
       # no-persist configuration. Adding -tags persist here would fail on

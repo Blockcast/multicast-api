@@ -48,3 +48,14 @@ func TestNameJSONMustBeAPair(t *testing.T) {
 		assert.ErrorContains(t, json.Unmarshal([]byte(in), &names), "[name, language] pair", in)
 	}
 }
+
+func TestNameJSONRoundTripNotAddressable(t *testing.T) {
+	// A map value is not addressable, so a pointer-receiver MarshalJSON would encode it as an object.
+	in := map[string]Name{"n": {"News", "en"}}
+	b, err := json.Marshal(in)
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"n":["News","en"]}`, string(b))
+	var out map[string]Name
+	require.NoError(t, json.Unmarshal(b, &out))
+	assert.Equal(t, in, out)
+}
