@@ -11,7 +11,8 @@ package models
 import (
 	"database/sql/driver"
 	"fmt"
-	"strings"
+
+	"github.com/blockcast/multicast-api/internal/pgcomposite"
 )
 
 func (m *MimeType) Scan(src interface{}) error {
@@ -51,55 +52,20 @@ func (t *PresentationManifestLocator) Scan(src interface{}) error {
 }
 
 func (t *PresentationManifestLocator) scanFromString(src string) error {
-	// Parse PostgreSQL composite type format: (field1,field2,field3)
-	// Remove parentheses and split by comma, handling escaped commas
-	if len(src) < 2 || src[0] != '(' || src[len(src)-1] != ')' {
-		return fmt.Errorf("invalid format for PresentationManifestLocator: %s", src)
+	inner, err := pgcomposite.Inner(src)
+	if err != nil {
+		return err
 	}
-
-	// Remove parentheses
-	src = src[1 : len(src)-1]
-
-	// Simple split - in a production system you'd want more robust parsing
-	parts := strings.SplitN(src, ",", 3)
+	parts := pgcomposite.Fields(inner)
 	if len(parts) != 3 {
 		return fmt.Errorf("expected 3 fields in PresentationManifestLocator, got %d", len(parts))
 	}
-
-	// Unquote strings if needed
-	t.Location = unquoteIfNeeded(parts[0])
-	t.ManifestId = unquoteIfNeeded(parts[1])
-	t.ContentType = MimeType(unquoteIfNeeded(parts[2]))
+	t.Location, t.ManifestId, t.ContentType = parts[0], parts[1], MimeType(parts[2])
 
 	return nil
 }
 
-// Helper function to handle quoted values in PostgreSQL composite types
-func unquoteIfNeeded(s string) string {
-	s = strings.TrimSpace(s)
-	if len(s) >= 2 && s[0] == '"' && s[len(s)-1] == '"' {
-		// Remove quotes and unescape any double quotes inside
-		s = s[1 : len(s)-1]
-		s = strings.ReplaceAll(s, "\"\"", "\"") // Postgres escapes quotes by doubling them
-	}
-	return s
-}
-
 func (t PresentationManifestLocator) Value() (driver.Value, error) {
 	// Format as PostgreSQL composite type
-	location := quoteIfNeeded(t.Location)
-	manifestId := quoteIfNeeded(t.ManifestId)
-	contentType := quoteIfNeeded(string(t.ContentType))
-
-	return fmt.Sprintf("(%s,%s,%s)", location, manifestId, contentType), nil
-}
-
-// Helper function to quote values for PostgreSQL composite types
-func quoteIfNeeded(s string) string {
-	// Quote values that contain special characters
-	if strings.ContainsAny(s, ", ()\"\\") {
-		s = strings.ReplaceAll(s, "\"", "\"\"") // Escape quotes
-		s = "\"" + s + "\""
-	}
-	return s
+	return fmt.Sprintf("(%s,%s,%s)", pgcomposite.Quote(t.Location), pgcomposite.Quote(t.ManifestId), pgcomposite.Quote(string(t.ContentType))), nil
 }

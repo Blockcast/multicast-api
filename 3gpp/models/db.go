@@ -18,12 +18,12 @@ func (t *Name) UnmarshalJSON(i []byte) error {
 	return nil
 }
 
-func (t *Name) MarshalJSON() ([]byte, error) {
+func (t Name) MarshalJSON() ([]byte, error) {
 	out := []string{t.Name, t.Lang}
 	return json.Marshal(out)
 }
 
 var (
-	_ json.Marshaler   = (*Name)(nil)
+	_ json.Marshaler   = Name{}
 	_ json.Unmarshaler = (*Name)(nil)
 )
